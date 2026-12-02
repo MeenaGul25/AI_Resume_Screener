@@ -11,10 +11,7 @@ class Resume(db.Model):
 
     filepath = db.Column(db.String(500), nullable=False)
 
-    file_hash = db.Column(
-    db.String(64),
-    nullable=True
-    )
+    file_hash = db.Column(db.String(64),nullable=True)
 
     extracted_text = db.Column(db.Text, nullable=True)
 

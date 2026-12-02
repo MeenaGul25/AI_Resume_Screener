@@ -4,14 +4,10 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
 def normalize_resume_text(text):
-    """
-    Normalize resume text before similarity calculation.
-    """
-
+    
     if not text:
         return ""
 
-    # Convert to lowercase
     text = text.lower()
 
     # Remove punctuation and special characters
@@ -26,11 +22,7 @@ def calculate_resume_similarity(
     resume_text_1,
     resume_text_2
 ):
-    """
-    Calculate similarity between two resumes
-    using TF-IDF and cosine similarity.
-    """
-
+    
     if not resume_text_1 or not resume_text_2:
         return 0.0
 
@@ -67,11 +59,7 @@ def calculate_resume_similarity(
 
 
 def classify_similarity(similarity_score):
-    """
-    Classify resume similarity based on
-    the similarity percentage.
-    """
-
+    
     if similarity_score >= 80:
         return "Very High Similarity"
 
@@ -88,12 +76,7 @@ def find_most_similar_resume(
     current_resume,
     other_resumes
 ):
-    """
-    Compare the current resume against
-    other stored resumes and return
-    the most similar resume.
-    """
-
+    
     highest_similarity = 0.0
     most_similar_resume = None
 

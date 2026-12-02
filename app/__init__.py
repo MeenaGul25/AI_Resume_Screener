@@ -12,8 +12,7 @@ def create_app():
     app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///resume_screener.db"
     app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
-    # Use environment variable in deployment.
-    # Fall back to a development key when running locally.
+ 
     app.config["SECRET_KEY"] = os.environ.get(
         "SECRET_KEY",
         "development-secret-key"

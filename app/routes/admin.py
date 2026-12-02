@@ -19,6 +19,11 @@ from app.models.job_description import JobDescription
 from app.models.matching_result import MatchingResult
 from app import db
 
+import os
+import hmac
+from werkzeug.security import generate_password_hash
+from flask import render_template_string
+
 admin_bp = Blueprint(
     "admin",
     __name__,
@@ -890,3 +895,86 @@ def view_matching_result(result_id):
         "admin_matching_result_detail.html",
         result=result
     )
+
+@admin_bp.route("/setup", methods=["GET", "POST"])
+def setup_admin():
+
+    # Read the secret from Render's environment
+    setup_key = os.environ.get("ADMIN_SETUP_KEY")
+
+    # Disable the route if no secret is configured
+    if not setup_key:
+        return "Admin setup is disabled.", 404
+
+    if request.method == "POST":
+
+        # Verify the submitted secret
+        submitted_key = request.form.get("setup_key", "")
+
+        if not hmac.compare_digest(submitted_key, setup_key):
+            return "Invalid setup key.", 403
+
+        # Do not allow another Admin to be created
+        existing_admin = User.query.filter_by(
+            role="ADMIN"
+        ).first()
+
+        if existing_admin:
+            return "An Admin account already exists.", 403
+
+        # Get the submitted account details
+        name = request.form.get("name", "").strip()
+        email = request.form.get("email", "").strip().lower()
+        password = request.form.get("password", "")
+
+        if not name or not email or not password:
+            return "All fields are required.", 400
+
+        if len(password) < 12:
+            return "Password must be at least 12 characters.", 400
+
+        # Check whether this email is already registered
+        existing_user = User.query.filter_by(
+            email=email
+        ).first()
+
+        if existing_user:
+            return "This email is already registered.", 400
+
+        # Create the Admin account
+        admin = User(
+            name=name,
+            email=email,
+            password=generate_password_hash(password),
+            role="ADMIN"
+        )
+
+        db.session.add(admin)
+        db.session.commit()
+
+        return "Admin account created successfully. You can now log in."
+
+    # Display the setup form
+    return render_template_string("""
+        <h2>Create Admin Account</h2>
+
+        <form method="POST">
+            <label>Setup Secret</label><br>
+            <input type="password" name="setup_key" required>
+            <br><br>
+
+            <label>Name</label><br>
+            <input type="text" name="name" required>
+            <br><br>
+
+            <label>Email</label><br>
+            <input type="email" name="email" required>
+            <br><br>
+
+            <label>Password (minimum 12 characters)</label><br>
+            <input type="password" name="password" required>
+            <br><br>
+
+            <button type="submit">Create Admin</button>
+        </form>
+    """)

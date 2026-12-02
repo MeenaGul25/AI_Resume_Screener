@@ -47,15 +47,6 @@ def extract_required_experience(job_description):
     """
     Extract the minimum required years of experience
     from a job description.
-
-    Supports formats such as:
-    - 2+ years of experience
-    - 3 years of experience
-    - 2 years experience
-    - at least 2 years of experience
-    - minimum 2 years of experience
-    - minimum of 2 years of experience
-    - 2-4 years of experience
     """
 
     if not job_description:
@@ -152,9 +143,6 @@ def extract_education(text):
     """
     Detect the highest/common education qualification
     mentioned in the candidate resume.
-
-    Uses word-boundary matching to avoid false detections
-    such as "MBA" being detected inside "Islamabad".
     """
 
     if not text:

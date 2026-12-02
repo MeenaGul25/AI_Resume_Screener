@@ -3,12 +3,8 @@ from sklearn.metrics.pairwise import cosine_similarity
 
 
 def calculate_match_score(resume_text, job_description_text):
-    """
-    Calculate similarity between a resume and a job description
-    using TF-IDF and cosine similarity.
-    """
-
-    # Make sure both inputs contain text
+    
+    
     if not resume_text or not job_description_text:
         return 0.0
 

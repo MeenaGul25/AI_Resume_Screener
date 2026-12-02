@@ -16,14 +16,11 @@ from app.services.esco_loader import (
 # Runtime optimization
 # ---------------------------------------------------------
 
-# Prevent unnecessary tokenizer parallelism.
 os.environ.setdefault(
     "TOKENIZERS_PARALLELISM",
     "false"
 )
 
-# Render Free has limited CPU resources.
-# Limiting PyTorch threads reduces unnecessary resource usage.
 try:
     torch.set_num_threads(1)
 except Exception:
@@ -43,12 +40,7 @@ ENCODE_BATCH_SIZE = 16
 
 
 def get_model():
-    """
-    Load the SBERT model only once.
-
-    The model remains cached in memory after the first use.
-    """
-
+   
     global model
 
     if model is None:
@@ -72,13 +64,6 @@ def encode_texts(
     texts,
     batch_size=ENCODE_BATCH_SIZE
 ):
-    """
-    Encode a list of texts using SBERT in small batches.
-
-    This avoids repeatedly calling the model for individual
-    strings and keeps peak memory usage lower.
-    """
-
     if not texts:
         return np.empty(
             (0, 384),
@@ -202,6 +187,7 @@ def get_meaningful_words(text):
 
 # ---------------------------------------------------------
 # Skill semantic similarity
+# resume skills with required skills using SBERT and ESCO skill variants.
 # ---------------------------------------------------------
 
 def calculate_skill_semantic_similarity(
@@ -209,16 +195,6 @@ def calculate_skill_semantic_similarity(
     required_skills,
     threshold=0.65
 ):
-    """
-    Compare resume skills with required skills using SBERT
-    and ESCO skill variants.
-
-    Optimized version:
-    - Each unique skill variant is encoded only once.
-    - Resume and required variants are encoded in batches.
-    - The original matching rules are preserved.
-    """
-
     if not resume_skills or not required_skills:
 
         return {
@@ -301,7 +277,7 @@ def calculate_skill_semantic_similarity(
     )
 
     # -------------------------------------------------
-    # Encode EVERY unique variant only once
+    # Encode every unique variant only once
     # -------------------------------------------------
 
     embeddings = encode_texts(
@@ -335,10 +311,8 @@ def calculate_skill_semantic_similarity(
             embedding_map[
                 variant.strip()
             ]
-            for variant
-            in required_variants
-            if variant.strip()
-            in embedding_map
+            for variant in required_variants
+            if variant.strip() in embedding_map
         ])
 
         required_words = (
@@ -359,10 +333,8 @@ def calculate_skill_semantic_similarity(
                 embedding_map[
                     variant.strip()
                 ]
-                for variant
-                in resume_variants
-                if variant.strip()
-                in embedding_map
+                for variant in resume_variants
+                if variant.strip() in embedding_map
             ])
 
             # Compare all variants and keep the strongest
@@ -494,8 +466,7 @@ def calculate_skill_semantic_similarity(
     missing_skills = [
         skill
         for skill in required_skills
-        if skill
-        not in matched_required_skills
+        if skill not in matched_required_skills
     ]
 
     # -------------------------------------------------
@@ -548,11 +519,6 @@ def validate_esco_candidates(
     if not candidates:
         return []
 
-    # -------------------------------------------------
-    # Encode all phrase/label pairs in batches
-    # instead of calling SBERT for every candidate.
-    # -------------------------------------------------
-
     pair_texts = []
 
     for candidate in candidates:
@@ -600,8 +566,7 @@ def validate_esco_candidates(
             )
         )
 
-        # Remove generic words that are weak
-        # evidence of a skill match.
+     
         generic_words = {
             "accounting",
             "records",
@@ -660,11 +625,6 @@ def validate_esco_candidates(
 def select_best_esco_candidates(
     candidates
 ):
-    """
-    Keep only the strongest ESCO candidate
-    for each extracted phrase.
-    """
-
     if not candidates:
         return []
 
@@ -720,17 +680,6 @@ def retrieve_semantic_esco_candidates(
     esco_skills,
     top_k=5
 ):
-    """
-    Retrieve semantic ESCO candidates using
-    a controlled candidate pool.
-
-    Generic words alone are not sufficient for
-    candidate generation.
-
-    ESCO labels are encoded in batches and cached
-    within this function so that the same label
-    is not encoded repeatedly.
-    """
 
     if not phrases or not esco_skills:
         return []
@@ -768,13 +717,6 @@ def retrieve_semantic_esco_candidates(
     }
 
     results = []
-
-    # -------------------------------------------------
-    # Local embedding cache.
-    #
-    # This prevents the same ESCO label from being
-    # encoded again for different phrases.
-    # -------------------------------------------------
 
     label_embedding_cache = {}
 
@@ -1026,11 +968,6 @@ def validate_retrieved_esco_candidates(
     candidates,
     threshold=0.70
 ):
-    """
-    Validate retrieved ESCO candidates using
-    their already-calculated similarity.
-    """
-
     if not candidates:
         return []
 
@@ -1126,16 +1063,6 @@ def get_semantic_skill_candidates(
     esco_skills,
     threshold=0.70
 ):
-    """
-    Find strong ESCO semantic evidence
-    for resume phrases.
-
-    The original resume phrase is preserved
-    as the skill name.
-
-    ESCO is only used as semantic evidence.
-    """
-
     if not phrases:
         return []
 
@@ -1203,11 +1130,6 @@ def get_semantic_skill_candidates(
 def is_good_semantic_skill_phrase(
     phrase
 ):
-    """
-    Conservative, domain-independent filter
-    for semantic skill phrases.
-    """
-
     if not phrase:
         return False
 
@@ -1255,12 +1177,6 @@ def is_good_semantic_skill_phrase(
 def is_likely_skill_phrase(
     phrase
 ):
-    """
-    Conservative, domain-independent check
-    for whether a multi-word phrase is likely
-    to represent a skill or competency.
-    """
-
     if not phrase:
         return False
 
@@ -1270,8 +1186,6 @@ def is_likely_skill_phrase(
         .split()
     )
 
-    # Skills are generally represented
-    # by two or more words.
     if len(words) < 2:
         return False
 

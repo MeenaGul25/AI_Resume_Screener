@@ -11,9 +11,7 @@ ESCO_FOLDER = (
 
 @lru_cache(maxsize=1)
 def load_esco_skills():
-    """
-    Load skills from the ESCO skills CSV file.
-    """
+    
 
     file_path = ESCO_FOLDER / "skills_en.csv"
 
@@ -35,10 +33,7 @@ def load_esco_skills():
 
 
 def load_esco_occupations():
-    """
-    Load occupations from the ESCO occupations CSV file.
-    """
-
+    
     file_path = ESCO_FOLDER / "occupations_en.csv"
 
     occupations = []
@@ -59,10 +54,7 @@ def load_esco_occupations():
 
 
 def load_esco_skill_relations():
-    """
-    Load occupation-skill relationships from ESCO.
-    """
-
+    
     file_path = ESCO_FOLDER / "occupationSkillRelations_en.csv"
 
     relations = []
@@ -104,7 +96,7 @@ def build_esco_skill_dictionary():
                 alternative = alternative.strip().lower()
 
                 # Ignore extremely short labels
-                # to prevent meaningless fragments
+                
                 if len(alternative) < 3:
                     continue
 
@@ -114,14 +106,7 @@ def build_esco_skill_dictionary():
 
 
 def get_esco_skill_variants(skill_name):
-    """
-    Return the preferred label and alternative labels
-    associated with an ESCO skill.
-
-    This allows semantic matching to compare different
-    wording variations of the same skill.
-    """
-
+   
     skills = load_esco_skills()
 
     skill_name = skill_name.strip().lower()
