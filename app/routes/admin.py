@@ -899,6 +899,10 @@ def view_matching_result(result_id):
 @admin_bp.route("/setup", methods=["GET", "POST"])
 def setup_admin():
 
+    if User.query.filter_by(role="ADMIN").first():
+        return redirect(url_for("main.landing_page"))
+
+
     # Read the secret from Render's environment
     setup_key = os.environ.get("ADMIN_SETUP_KEY")
 
@@ -952,7 +956,7 @@ def setup_admin():
         db.session.add(admin)
         db.session.commit()
 
-        return "Admin account created successfully. You can now log in."
+        return redirect(url_for("main.landing_page"))
 
     # Display the setup form
     return render_template_string("""
@@ -1156,3 +1160,100 @@ def setup_admin():
         </body>
         </html>
     """)
+
+@admin_bp.route(
+    "/resumes/delete/<int:resume_id>",
+    methods=["POST"]
+)
+def delete_resume(resume_id):
+
+    if "user_id" not in session:
+        return redirect(url_for("auth.login"))
+
+    current_user = User.query.get(session["user_id"])
+
+    if not current_user or current_user.role != "ADMIN":
+        flash("Access denied. Admins only.")
+        return redirect(url_for("main.dashboard"))
+
+    resume = Resume.query.get(resume_id)
+
+    if not resume:
+        flash("Resume not found.")
+        return redirect(url_for("admin.resumes"))
+
+    # Delete matching results associated with this resume
+    MatchingResult.query.filter_by(
+        resume_id=resume.id
+    ).delete(synchronize_session=False)
+
+    # Delete the resume record
+    db.session.delete(resume)
+    db.session.commit()
+
+    flash("Resume and its matching results deleted successfully.")
+
+    return redirect(url_for("admin.resumes"))
+
+@admin_bp.route(
+    "/job-descriptions/delete/<int:job_id>",
+    methods=["POST"]
+)
+def delete_job_description(job_id):
+
+    if "user_id" not in session:
+        return redirect(url_for("auth.login"))
+
+    current_user = User.query.get(session["user_id"])
+
+    if not current_user or current_user.role != "ADMIN":
+        flash("Access denied. Admins only.")
+        return redirect(url_for("main.dashboard"))
+
+    job = JobDescription.query.get(job_id)
+
+    if not job:
+        flash("Job description not found.")
+        return redirect(url_for("admin.job_descriptions"))
+
+    # Delete matching results associated with this job
+    MatchingResult.query.filter_by(
+        job_description_id=job.id
+    ).delete(synchronize_session=False)
+
+    # Delete the job description record
+    db.session.delete(job)
+    db.session.commit()
+
+    flash("Job description and its matching results deleted successfully.")
+
+    return redirect(url_for("admin.job_descriptions"))
+
+@admin_bp.route(
+    "/matching-results/delete/<int:result_id>",
+    methods=["POST"]
+)
+def delete_matching_result(result_id):
+
+    if "user_id" not in session:
+        return redirect(url_for("auth.login"))
+
+    current_user = User.query.get(session["user_id"])
+
+    if not current_user or current_user.role != "ADMIN":
+        flash("Access denied. Admins only.")
+        return redirect(url_for("main.dashboard"))
+
+    result = MatchingResult.query.get(result_id)
+
+    if not result:
+        flash("Matching result not found.")
+        return redirect(url_for("admin.matching_results"))
+
+    db.session.delete(result)
+    db.session.commit()
+
+    flash("Matching result deleted successfully.")
+
+    return redirect(url_for("admin.matching_results"))
+
