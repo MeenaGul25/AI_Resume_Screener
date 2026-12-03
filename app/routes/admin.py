@@ -956,25 +956,203 @@ def setup_admin():
 
     # Display the setup form
     return render_template_string("""
-        <h2>Create Admin Account</h2>
+        <!DOCTYPE html>
+        <html lang="en">
+        <head>
+            <meta charset="UTF-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <title>Create Admin Account</title>
 
-        <form method="POST">
-            <label>Setup Secret</label><br>
-            <input type="password" name="setup_key" required>
-            <br><br>
+            <style>
+                * {
+                    box-sizing: border-box;
+                }
 
-            <label>Name</label><br>
-            <input type="text" name="name" required>
-            <br><br>
+                body {
+                    margin: 0;
+                    min-height: 100vh;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    padding: 24px;
+                    font-family: Arial, sans-serif;
+                    background: #f3f5f9;
+                    color: #1f2937;
+                }
 
-            <label>Email</label><br>
-            <input type="email" name="email" required>
-            <br><br>
+                .setup-card {
+                    width: 100%;
+                    max-width: 440px;
+                    padding: 36px;
+                    background: #ffffff;
+                    border: 1px solid #e5e7eb;
+                    border-radius: 16px;
+                    box-shadow: 0 12px 35px rgba(15, 23, 42, 0.10);
+                }
 
-            <label>Password (minimum 12 characters)</label><br>
-            <input type="password" name="password" required>
-            <br><br>
+                .eyebrow {
+                    margin: 0 0 10px;
+                    color: #64748b;
+                    font-size: 12px;
+                    font-weight: 700;
+                    letter-spacing: 1.5px;
+                    text-transform: uppercase;
+                }
 
-            <button type="submit">Create Admin</button>
-        </form>
+                h1 {
+                    margin: 0 0 10px;
+                    font-size: 26px;
+                    color: #111827;
+                }
+
+                .description {
+                    margin: 0 0 28px;
+                    color: #64748b;
+                    font-size: 14px;
+                    line-height: 1.6;
+                }
+
+                .field {
+                    margin-bottom: 18px;
+                }
+
+                label {
+                    display: block;
+                    margin-bottom: 8px;
+                    font-size: 13px;
+                    font-weight: 600;
+                    color: #374151;
+                }
+
+                input {
+                    width: 100%;
+                    padding: 12px 14px;
+                    border: 1px solid #cbd5e1;
+                    border-radius: 8px;
+                    background: #fff;
+                    color: #111827;
+                    font-size: 15px;
+                    outline: none;
+                    transition: border-color 0.2s, box-shadow 0.2s;
+                }
+
+                input:focus {
+                    border-color: #2563eb;
+                    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+                }
+
+                .hint {
+                    margin: 7px 0 0;
+                    color: #64748b;
+                    font-size: 12px;
+                }
+
+                button {
+                    width: 100%;
+                    margin-top: 6px;
+                    padding: 13px 16px;
+                    border: none;
+                    border-radius: 8px;
+                    background: #2563eb;
+                    color: #fff;
+                    font-size: 15px;
+                    font-weight: 700;
+                    cursor: pointer;
+                    transition: background 0.2s;
+                }
+
+                button:hover {
+                    background: #1d4ed8;
+                }
+
+                .security-note {
+                    margin: 20px 0 0;
+                    padding-top: 16px;
+                    border-top: 1px solid #e5e7eb;
+                    color: #64748b;
+                    font-size: 12px;
+                    line-height: 1.5;
+                }
+
+                @media (max-width: 480px) {
+                    body {
+                        padding: 16px;
+                    }
+
+                    .setup-card {
+                        padding: 26px 22px;
+                    }
+
+                    h1 {
+                        font-size: 23px;
+                    }
+                }
+            </style>
+        </head>
+
+        <body>
+            <main class="setup-card">
+                <p class="eyebrow">AI Resume Screener</p>
+                <h1>Create Admin Account</h1>
+                <p class="description">
+                    Set up the administrator account to manage the resume screening system.
+                </p>
+
+                <form method="POST">
+                    <div class="field">
+                        <label for="setup_key">Setup Secret</label>
+                        <input
+                            type="password"
+                            id="setup_key"
+                            name="setup_key"
+                            autocomplete="off"
+                            required
+                        >
+                    </div>
+
+                    <div class="field">
+                        <label for="name">Full Name</label>
+                        <input
+                            type="text"
+                            id="name"
+                            name="name"
+                            autocomplete="name"
+                            required
+                        >
+                    </div>
+
+                    <div class="field">
+                        <label for="email">Email Address</label>
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            autocomplete="email"
+                            required
+                        >
+                    </div>
+
+                    <div class="field">
+                        <label for="password">Password</label>
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            minlength="12"
+                            autocomplete="new-password"
+                            required
+                        >
+                        <p class="hint">Use at least 12 characters.</p>
+                    </div>
+
+                    <button type="submit">Create Admin Account</button>
+                </form>
+
+                <p class="security-note">
+                    This page is for administrator setup only. Keep your setup secret
+                    and account password private.
+                </p>
+            </main>
+        </body>
+        </html>
     """)
